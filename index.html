@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<title>Toddler Draw</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Toddler Draw">
+<style>
+@font-face{font-family:Fredoka;src:url(fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{color-scheme:light;--sky:#a9dcf5;--hill:#d8effa;--cream:#ffefcc;--ink:#2b3a4a;--edge:#7fa9c4;--sun:#ffc93c;--c:#e53935}
+*{box-sizing:border-box;min-width:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;color:var(--ink);font:600 14px/1.15 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;
+ background:radial-gradient(120% 60% at 50% 72%,var(--hill) 0 70%,transparent 70.3%),var(--sky);
+ display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:4px solid #1565c0;outline-offset:3px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
+h1{margin:0;font-size:clamp(25px,7.6vw,46px);font-weight:700;line-height:.88;display:flex;align-items:center}
+h1 b{display:block;font-weight:700;white-space:nowrap}h1 b+b{padding-left:.35em}
+h1 i{font-style:normal;display:inline-block;-webkit-text-stroke:.2em #fff;paint-order:stroke fill;filter:drop-shadow(0 2px 0 #5b9dc255)}
+h1 svg{width:1.05em;height:1.9em;margin-left:.1em}
+.act{display:flex;gap:8px}
+.act button,.tools button{display:grid;justify-items:center;gap:4px}
+.act span,.tools span{display:grid;place-items:center;background:linear-gradient(#fff,#e6f3fb);border:2px solid var(--edge);border-radius:16px;box-shadow:0 4px 0 #7fa9c488;transition:transform .1s}
+.act span{width:48px;height:46px}.act svg{width:28px;height:28px}
+.act button:disabled{opacity:.42;cursor:default}
+button:active:not(:disabled) span{transform:translateY(3px)}
+.stage{container-type:size;display:grid;place-items:center;margin:4px max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left))}
+.paper{position:relative;width:min(100cqw,100cqh*var(--ar));aspect-ratio:var(--ar);background:#fff;border:3px solid var(--edge);border-radius:22px;overflow:hidden;box-shadow:0 6px 0 #7fa9c455}
+.sheet{position:absolute;left:0;top:0;width:100%;height:100%}
+.sheet.in{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateX(var(--from))}}
+.paper canvas,.paper svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.paper.move canvas{cursor:grab}
+.nav{display:flex;justify-content:center;align-items:center;gap:8px;padding:0 14px 14px}
+.nav button{height:48px;min-width:48px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:16px;border:2px solid var(--edge);background:linear-gradient(#fff,#e6f3fb);box-shadow:0 4px 0 #7fa9c488;transition:transform .1s}
+.nav button:active:not(:disabled){transform:translateY(3px)}.nav button:disabled{opacity:.42;cursor:default}
+.nav .go{padding:0 clamp(8px,2.6vw,14px);font-size:18px;font-weight:700;background:linear-gradient(#ffe07a,var(--sun));border-color:#e09a00;box-shadow:0 4px 0 #e09a00aa}
+.nav [aria-pressed=true]{background:linear-gradient(#ffe07a,var(--sun));border-color:#e09a00}
+.nav svg{width:28px;height:28px}.nav .go svg{width:20px;height:20px;flex:none}#zout{margin-left:auto}#zin{margin-right:auto}
+.nav{width:100%;max-width:560px;justify-self:center}
+.paper canvas{cursor:crosshair}.paper svg{pointer-events:none;fill:#1c1c1c}
+.pop{position:absolute;width:70px;height:70px;margin:-35px;border-radius:50%;border:9px solid #fff;pointer-events:none;animation:pop .4s ease-out forwards}
+@keyframes pop{from{transform:scale(.2);opacity:1}to{transform:scale(1.7);opacity:0}}
+.panel{background:var(--cream);border-top:4px solid #fff;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;gap:12px;justify-items:center}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 4px;width:100%;max-width:560px}
+.cols button{height:44px;display:grid;place-items:center;border-radius:50%}
+.cols i{height:88%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffffb0 0 9%,transparent 24%),var(--b);box-shadow:inset 0 -4px 0 #0002,0 0 0 2px #0000001f;transition:transform .12s}
+.cols [aria-checked=true] i{transform:scale(.88);box-shadow:inset 0 -4px 0 #0002,0 0 0 3px #fff,0 0 0 7px var(--ink)}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:460px;text-align:center}
+.tools span{width:100%;height:62px}.tools svg{width:48px;height:48px}
+.tools [aria-checked=true] span{background:linear-gradient(#ffe07a,var(--sun));border-color:#e09a00;box-shadow:0 4px 0 #e09a00aa}
+@media(max-height:690px) and (max-aspect-ratio:1/1){.cols{grid-template-columns:repeat(10,minmax(0,1fr));gap:2px}.cols i{height:auto;width:88%}}
+@media(max-height:620px){.tools span{height:50px}.tools svg{width:40px;height:40px}.panel{gap:8px;padding-top:8px}}
+@media(min-aspect-ratio:1/1){
+ body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) clamp(250px,30vw,380px)}
+ header{grid-area:1/2;flex-wrap:wrap;justify-content:center;gap:14px;background:var(--cream);border-left:4px solid #fff;padding-top:18px}
+ h1{order:-1;flex:1 0 100%;justify-content:center;font-size:clamp(28px,3.6vw,50px)}
+ .stage{grid-area:1/1/3/2;margin-block:16px 12px}.nav{grid-area:3/1;padding-bottom:18px}
+ .panel{grid-area:2/2/4/3;border-top:0;border-left:4px solid #fff;align-content:center;gap:clamp(8px,3vh,30px);padding-inline:20px}
+ .cols{max-width:300px;gap:10px 6px}.cols button{height:clamp(44px,7.5vh,56px)}
+ .tools{grid-template-columns:repeat(2,minmax(0,1fr));max-width:300px}.tools span{height:clamp(44px,11vh,88px)}.tools svg{height:80%;width:auto}
+}
+@media(min-aspect-ratio:1/1) and (max-height:520px){
+ h1{display:none}header{padding-block:10px 0}.act button,.tools button{font-size:0;gap:0}
+ .tools{grid-template-columns:repeat(4,minmax(0,1fr))}.panel{align-content:start}.cols{max-width:250px}.stage{grid-area:1/1/4/2;margin-block:8px}
+ .panel{grid-area:2/2}.nav{grid-area:3/2;background:var(--cream);border-left:4px solid #fff;padding:0 8px 12px;gap:4px;max-width:none}.nav .go{font-size:0;padding:0;gap:0}.nav button{min-width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pop{display:none}}
+</style></head><body>
+<header>
+ <div class="act"><button id="again" aria-label="Start again"><span><svg viewBox="0 0 32 32"><path d="M7 3h12l7 7v19H7z" fill="#fff" stroke="#e09a00" stroke-width="2.6" stroke-linejoin="round"/><path d="M19 3v7h7" fill="#ffe7a6" stroke="#e09a00" stroke-width="2.6" stroke-linejoin="round"/><path d="M16.500 14l1.600 3.900 3.900 1.600-3.900 1.600-1.600 3.900-1.600-3.900-3.900-1.600 3.900-1.600z" fill="#ffc93c"/></svg></span>New</button></div>
+ <h1 aria-label="Toddler Draw"><div id="logo" aria-hidden="true"></div>
+  <svg viewBox="0 0 42 76" aria-hidden="true"><g transform="rotate(14 21 38)" stroke-linejoin="round"><path d="M15 34h12l3 26q0 12-9 14-9-2-9-14z" fill="#c9803f" stroke="#7a4520" stroke-width="2"/><path d="M14 24h14l-1 11H15z" fill="#cfd8df" stroke="#75838e" stroke-width="2"/><path d="M14 25Q8 14 21 2q13 12 7 23z" fill="#8a5630" stroke="#5e3618" stroke-width="2"/><path d="M12 15Q13 8 21 2q8 6 9 13-5 4-9 0-5 4-9 0z" fill="#26b5a0"/><circle cx="17.500" cy="48" r="1.900" fill="#3a1f0c"/><circle cx="24.500" cy="48" r="1.900" fill="#3a1f0c"/><path d="M17 53q4 5 8 0" fill="none" stroke="#3a1f0c" stroke-width="2" stroke-linecap="round"/></g></svg></h1>
+ <div class="act">
+  <button id="undo" disabled><span><svg viewBox="0 0 32 32" fill="none" stroke="#e09a00" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l-7 7 7 7M6 12h13a7 7 0 010 14h-6"/></svg></span>Undo</button>
+  <button id="redo" disabled><span><svg viewBox="0 0 32 32" fill="none" stroke="#e09a00" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5l7 7-7 7M26 12H13a7 7 0 000 14h6"/></svg></span>Redo</button>
+ </div>
+</header>
+<main class="stage"><div class="paper" id="paper"><div class="sheet" id="sheet"><canvas id="paint" role="img"></canvas><svg id="art" aria-hidden="true"></svg></div></div></main>
+<nav class="nav" aria-label="Pictures and zoom">
+ <button class="go" id="back" aria-label="Back to the previous picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H4M11 4l-8 8 8 8"/></svg>Back</button>
+ <button id="zout" aria-label="Zoom out"><svg viewBox="0 0 32 32" fill="none" stroke="#1e88c8" stroke-width="4" stroke-linecap="round"><path d="M9 16h14"/></svg></button>
+ <button id="hand" aria-label="Move the picture" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="#1e88c8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4v24M4 16h24M12.500 7.500L16 4l3.500 3.500M12.500 24.500L16 28l3.500-3.500M7.500 12.500L4 16l3.500 3.500M24.500 12.500L28 16l-3.500 3.500"/></svg></button>
+ <button id="zin" aria-label="Zoom in"><svg viewBox="0 0 32 32" fill="none" stroke="#1e88c8" stroke-width="4" stroke-linecap="round"><path d="M9 16h14M16 9v14"/></svg></button>
+ <button class="go" id="next" aria-label="Next picture">Next<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 4l8 8-8 8"/></svg></button>
+</nav>
+<section class="panel">
+ <div class="cols" id="cols" role="radiogroup" aria-label="Colours"></div>
+ <div class="tools" id="tools" role="radiogroup" aria-label="Tools">
+  <button role="radio" data-t="crayon"><span><svg viewBox="0 0 48 48"><g transform="rotate(45 24 24)" stroke="#0005" stroke-width="1.600" stroke-linejoin="round"><path d="M19 10l3-9h4l3 9z" fill="var(--c)"/><rect x="16" y="10" width="16" height="36" rx="3" fill="var(--c)"/><path d="M16 17h16M16 39h16" stroke="#0006" stroke-width="3"/><path d="M20 21v14" stroke="#fff9" stroke-width="3" stroke-linecap="round"/></g></svg></span>Crayon</button>
+  <button role="radio" data-t="brush"><span><svg viewBox="0 0 48 48"><g transform="rotate(45 24 24)" stroke-linejoin="round"><path d="M21 23h6l2 20q-5 5-10 0z" fill="#c9803f" stroke="#7a4520" stroke-width="1.600"/><path d="M18 15h12l-2 9h-8z" fill="#cfd8df" stroke="#75838e" stroke-width="1.600"/><path d="M18 16Q13 7 24-2q11 9 6 18z" fill="var(--c)" stroke="#0005" stroke-width="1.600"/></g></svg></span>Paint brush</button>
+  <button role="radio" data-t="bucket"><span><svg viewBox="0 0 48 48"><g stroke-linejoin="round"><path d="M9 17Q19-3 33 13" fill="none" stroke="#6a7a88" stroke-width="2.600"/><path d="M7 18l25-7 7 21q-9 11-22 8z" fill="#b9cbd8" stroke="#5f7383" stroke-width="2"/><path d="M12 22l5 14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cx="19.500" cy="14.500" rx="13" ry="4.600" transform="rotate(-16 19.500 14.500)" fill="var(--c)" stroke="#5f7383" stroke-width="2"/><path d="M31 11q10 2 10 15 0 5-3 5t-3-6q0-6-7-9z" fill="var(--c)"/><path d="M41 35q5 7 0 9-5-2 0-9z" fill="var(--c)"/></g></svg></span>Paint bucket</button>
+  <button role="radio" data-t="eraser"><span><svg viewBox="0 0 48 48"><g transform="rotate(-35 24 24)" stroke-linejoin="round"><rect x="4" y="15" width="40" height="19" rx="5" fill="#f58ca6" stroke="#b2506b" stroke-width="2"/><path d="M20 15h19a5 5 0 015 5v9a5 5 0 01-5 5H20z" fill="#eef3f7" stroke="#8b9aa7" stroke-width="2"/><path d="M9 20h7" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><path d="M8 44h32" stroke="#8b9aa7" stroke-width="2.600" stroke-linecap="round"/></svg></span>Eraser</button>
+ </div>
+</section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e53935"/><stop offset=".25" stop-color="#ffb300"/><stop offset=".5" stop-color="#43a047"/><stop offset=".75" stop-color="#1e88e5"/><stop offset="1" stop-color="#8e44ad"/></linearGradient></svg>
+<script src="pages.js"></script>
+<script>{
+const $=id=>document.getElementById(id), W=1000, H=1071;   // every picture is this size
+let now=0, page=PAGES[0];
+const COLOURS=[['Red','#e53935'],['Orange','#fb8c00'],['Yellow','#fdd835'],['Green','#43a047'],['Blue','#1e9be8'],['Purple','#8e44ad'],['Pink','#f06fae'],['Brown','#8d5a34'],['Black','#222222'],['Rainbow','rainbow']];
+const SIZE={crayon:38,brush:44,eraser:84};           // in picture units (the picture is 1000 wide)
+let colour='#e53935', tool='crayon', lastPaintTool='crayon';
+
+// ---- picture and layers
+$('logo').innerHTML=['Toddler','Draw'].map((w,r)=>'<b>'+[...w].map((l,i)=>`<i style="color:${['#e53935','#fb8c00','#43a047','#1e88e5','#8e44ad','#f0569f','#fb8c00'][(i+r*3)%7]};transform:rotate(${[-5,3,-2,4,-3,2,5][i]}deg)">${l}</i>`).join('')+'</b>').join('');
+$('paper').style.setProperty('--ar',W/H);
+$('art').setAttribute('viewBox',`0 0 ${W} ${H}`);
+const cv=$('paint'), base=document.createElement('canvas');
+for(const c of [cv,base]){c.width=W;c.height=H}
+const cx=cv.getContext('2d'), bx=base.getContext('2d');  // base = picture as it was before the current stroke
+cx.lineCap=cx.lineJoin='round';
+
+// ---- areas for the paint bucket: every pixel gets the number of the outlined area it belongs to
+const areaMaps={};
+function areasOf(page){ if(areaMaps[page.id]) return areaMaps[page.id];
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d',{willReadFrequently:true});
+  g.fill(new Path2D(page.lines),'evenodd');g.lineWidth=8;g.lineCap='round';g.stroke(new Path2D(page.extra||''));
+  const px=g.getImageData(0,0,W,H).data, N=W*H, map=new Int16Array(N), q=new Int32Array(N), box=[null];
+  for(let i=0;i<N;i++) if(px[i*4+3]>110) map[i]=-1;
+  for(let s=0;s<N;s++){ if(map[s]) continue;
+    let a=0,b=1; const id=box.length; q[0]=s; map[s]=id;
+    while(a<b){const p=q[a++],x=p%W;
+      for(const n of [x?p-1:-1,x<W-1?p+1:-1,p-W,p+W]) if(n>=0&&n<N&&!map[n]){map[n]=id;q[b++]=n}}
+    if(b<60){for(let i=0;i<b;i++)map[q[i]]=-1; continue}   // specks count as line
+    box.push([W,H,0,0]);
+  }
+  let a=0,b=0; for(let i=0;i<N;i++) if(map[i]>0) q[b++]=i;    // grow areas under the lines, so no white shows
+  while(a<b){const p=q[a++],x=p%W;
+    for(const n of [x?p-1:-1,x<W-1?p+1:-1,p-W,p+W]) if(n>=0&&n<N&&map[n]===-1){map[n]=map[p];q[b++]=n}}
+  for(let i=0;i<N;i++){const B=box[map[i]],x=i%W,y=(i/W)|0; if(!B)continue;
+    if(x<B[0])B[0]=x;if(y<B[1])B[1]=y;if(x>B[2])B[2]=x;if(y>B[3])B[3]=y}
+  return areaMaps[page.id]={map,box};
+}
+
+// ---- undo and redo: keep only the rectangle that changed
+// Each picture keeps its own drawing and its own undo steps while the app is open.
+const books=PAGES.map(()=>({past:[],future:[],art:null})); let {past,future}=books[0], dirty=null;
+const bytes=()=>books.reduce((s,b)=>[...b.past,...b.future].reduce((t,e)=>t+e.img.data.length,s),0);
+function remember(e){past.push(e);future.length=0;if(past.length>60) past.shift();
+  for(const b of books) if(b.past!==past) while(bytes()>9e7&&(b.past.length||b.future.length)) (b.past.length?b.past:b.future).shift();
+  while(past.length>1&&bytes()>9e7) past.shift(); buttons()}
+function buttons(){$('undo').disabled=!past.length;$('redo').disabled=!future.length}
+function sync(x,y,w,h){bx.clearRect(x,y,w,h);bx.drawImage(cv,x,y,w,h,x,y,w,h)}
+function commit(){ if(!dirty) return;
+  const x=Math.max(0,Math.floor(dirty[0])),y=Math.max(0,Math.floor(dirty[1])),w=Math.min(W,Math.ceil(dirty[2]))-x,h=Math.min(H,Math.ceil(dirty[3]))-y;
+  dirty=null; if(w<1||h<1) return;
+  remember({x,y,img:bx.getImageData(x,y,w,h)}); sync(x,y,w,h);
+}
+function step(from,to){ commit(); const e=from.pop(); if(!e) return;
+  const w=e.img.width,h=e.img.height; to.push({x:e.x,y:e.y,img:cx.getImageData(e.x,e.y,w,h)});
+  cx.putImageData(e.img,e.x,e.y); bx.putImageData(e.img,e.x,e.y); buttons();
+}
+const undo=()=>step(past,future), redo=()=>step(future,past);
+
+// ---- colours and the waxy crayon grain
+const rgbOf=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+function hsl(h){const f=n=>{const k=(n+h/30)%12;return Math.round(255*(.55-.42*Math.max(-1,Math.min(k-3,9-k,1))))};return [f(0),f(8),f(4)]}
+const T=256, noise=(()=>{ // soft paper bumps that tile
+  const r=Float32Array.from({length:T*T},Math.random), o=new Float32Array(T*T);
+  for(let y=0;y<T;y++)for(let x=0;x<T;x++){let s=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)s+=r[((y+j+T)%T)*T+(x+i+T)%T];o[y*T+x]=s/9}
+  return o})();
+const grains={};
+function grain(rgb,cut){const k=rgb+'/'+cut; if(grains[k]) return grains[k];
+  const c=document.createElement('canvas');c.width=c.height=T;const g=c.getContext('2d'),d=g.createImageData(T,T);
+  for(let i=0;i<T*T;i++){d.data.set(rgb,i*4);d.data[i*4+3]=Math.max(0,Math.min(255,(noise[i]-cut)*3200))}
+  g.putImageData(d,0,0); return grains[k]=cx.createPattern(c,'repeat')}
+const inkFor=s=>s.colour==='rainbow'?hsl(Math.round((s.dist/3)%360/15)*15%360):rgbOf(s.colour);
+
+// ---- drawing: every finger draws, so a resting palm never blocks the crayon
+const fingers=new Map();
+function line(s,x0,y0,qx,qy,x1,y1){
+  const size=SIZE[s.tool]/s.zoom, go=(w,style)=>{cx.lineWidth=w;cx.strokeStyle=style;cx.beginPath();cx.moveTo(x0,y0);cx.quadraticCurveTo(qx,qy,x1,y1);cx.stroke()};
+  cx.globalCompositeOperation=s.tool==='eraser'?'destination-out':'source-over';
+  if(s.tool==='crayon'){const c=inkFor(s);for(const [cut,w] of [[.52,size],[.41,size*.78]]){const p=grain(c,cut);p.setTransform(new DOMMatrix([1,0,0,1,s.ox,s.oy]));go(w,p)}}
+  else go(size,s.tool==='eraser'?'#000':`rgb(${inkFor(s)})`);
+  cx.globalCompositeOperation='source-over';
+  const r=size/2+2; dirty=dirty||[W,H,0,0];
+  dirty=[Math.min(dirty[0],x0-r,x1-r,qx-r),Math.min(dirty[1],y0-r,y1-r,qy-r),Math.max(dirty[2],x0+r,x1+r,qx+r),Math.max(dirty[3],y0+r,y1+r,qy+r)];
+}
+const at=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+function fill(x,y){
+  const areas=areasOf(page), id=areas.map[Math.min(H-1,Math.max(0,y|0))*W+Math.min(W-1,Math.max(0,x|0))]; if(id<1) return;
+  commit(); const [l,t,r,b]=areas.box[id], w=r-l+1,h=b-t+1, before=cx.getImageData(l,t,w,h), after=new ImageData(new Uint8ClampedArray(before.data),w,h), d=after.data;
+  const flat=colour==='rainbow'?null:rgbOf(colour); let changed=false;
+  const band=flat?null:Array.from({length:360},(_,i)=>hsl(i));
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++) if(areas.map[(t+j)*W+l+i]===id){
+    const c=flat||band[(i+j)/(w+h)*300|0], k=(j*w+i)*4;
+    if(d[k]!==c[0]||d[k+1]!==c[1]||d[k+2]!==c[2]||d[k+3]!==255){changed=true;d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2];d[k+3]=255}}
+  if(changed){cx.putImageData(after,l,t);bx.putImageData(after,l,t);remember({x:l,y:t,img:before})}
+  const p=document.createElement('div');p.className='pop';p.style.cssText=`left:${x/W*100}%;top:${y/H*100}%;border-color:${flat?colour:'#ffb300'}`;p.onanimationend=()=>p.remove();
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('paper').append(p);
+}
+cv.addEventListener('pointerdown',e=>{ if(e.button>0) return; e.preventDefault(); const [x,y]=at(e);
+  last=[x/W,y/H];
+  if(!moving&&tool==='bucket') return fill(x,y);
+  try{cv.setPointerCapture(e.pointerId)}catch{}
+  if(moving){ if(!drag) drag={id:e.pointerId,x:e.clientX,y:e.clientY}; return }
+  const s={tool,colour,zoom,x,y,mx:x,my:y,dist:0,ox:Math.random()*T,oy:Math.random()*T}; fingers.set(e.pointerId,s); line(s,x,y,x,y,x+.1,y);
+});
+cv.addEventListener('pointermove',e=>{
+  if(drag){ if(drag.id===e.pointerId){pan(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY} return }
+  const s=fingers.get(e.pointerId); if(!s) return;
+  const ev=e.getCoalescedEvents?.()||[];
+  for(const p of ev.length?ev:[e]){const [x,y]=at(p),d=Math.hypot(x-s.x,y-s.y); if(d<1.5) continue;
+    s.dist+=d; const mx=(s.x+x)/2,my=(s.y+y)/2; line(s,s.mx,s.my,s.x,s.y,mx,my); Object.assign(s,{x,y,mx,my})}
+});
+const lift=e=>{ if(drag?.id===e.pointerId) drag=null; const s=fingers.get(e.pointerId); if(!s) return; line(s,s.mx,s.my,s.x,s.y,s.x,s.y); fingers.delete(e.pointerId); if(!fingers.size) commit()};
+for(const n of ['pointerup','pointercancel','lostpointercapture']) cv.addEventListener(n,lift);
+
+// ---- zoom: the sheet grows inside the paper, and the brush keeps its size on screen
+const ZOOMS=[1,1.5,2.2,3.2]; let zoom=1, ox=0, oy=0, moving=false, drag=null, last=[.5,.5];   // ox, oy: corner of the view, 0 to 1 of the picture
+function place(){ const m=1-1/zoom; ox=Math.min(m,Math.max(0,ox)); oy=Math.min(m,Math.max(0,oy));
+  $('sheet').style.cssText=`width:${zoom*100}%;height:${zoom*100}%;left:${-ox*zoom*100}%;top:${-oy*zoom*100}%`;
+  $('zout').disabled=zoom===ZOOMS[0]; $('zin').disabled=zoom===ZOOMS.at(-1); $('hand').disabled=zoom===1; if(zoom===1) moving=false;
+  $('hand').setAttribute('aria-pressed',moving); $('paper').classList.toggle('move',moving) }
+function zoomTo(z){ // aim at the last spot touched if it is in view, otherwise the middle
+  const v=1/zoom, seen=last[0]>=ox&&last[0]<=ox+v&&last[1]>=oy&&last[1]<=oy+v, [cx0,cy0]=z>zoom&&seen?last:[ox+v/2,oy+v/2];
+  zoom=z; ox=cx0-.5/z; oy=cy0-.5/z; place() }
+const zoomBy=d=>{const z=ZOOMS[ZOOMS.indexOf(zoom)+d]; if(z) zoomTo(z)};
+function pan(dx,dy){const r=cv.getBoundingClientRect(); ox-=dx/r.width; oy-=dy/r.height; place()}
+$('zin').onclick=()=>zoomBy(1); $('zout').onclick=()=>zoomBy(-1); $('hand').onclick=()=>{moving=!moving;place()};
+$('paper').addEventListener('wheel',e=>{e.preventDefault(); if(zoom>1&&!e.ctrlKey) pan(-e.deltaX,-e.deltaY)},{passive:false});
+
+// ---- next and back, looping round at both ends
+function open(n,dir){
+  commit(); fingers.clear(); drag=null;
+  const c=document.createElement('canvas'); c.width=W;c.height=H; c.getContext('2d').drawImage(cv,0,0); if(dir){ if(books[now].art) books[now].art.width=0; books[now].art=c }
+  now=(n+PAGES.length)%PAGES.length; page=PAGES[now]; const b=books[now]; past=b.past; future=b.future;
+  for(const g of [cx,bx]){g.clearRect(0,0,W,H); if(b.art) g.drawImage(b.art,0,0)}
+  $('art').innerHTML=`<path fill-rule="evenodd" d="${page.lines}"/><path d="${page.extra||''}" fill="none" stroke="#1c1c1c" stroke-width="8" stroke-linecap="round"/>`;
+  cv.setAttribute('aria-label',`${page.name}, picture ${now+1} of ${PAGES.length}`);
+  zoom=1; ox=oy=0; last=[.5,.5]; moving=false; place(); buttons();
+  const sh=$('sheet'); sh.classList.remove('in'); if(dir){sh.offsetWidth; sh.style.setProperty('--from',dir*40+'px'); sh.classList.add('in')}
+  setTimeout(()=>areasOf(PAGES[now]),260);
+}
+$('next').onclick=()=>open(now+1,1); $('back').onclick=()=>open(now-1,-1);
+
+// ---- buttons
+$('cols').innerHTML=COLOURS.map(([n,c])=>`<button role="radio" aria-label="${n}" title="${n}" data-c="${c}"><i style="--b:${c==='rainbow'?'conic-gradient(#e53935,#fdd835,#43a047,#1e9be8,#8e44ad,#e53935)':c}"></i></button>`).join('');
+function show(){
+  document.body.style.setProperty('--c',colour==='rainbow'?'url(#rb)':colour);
+  for(const b of $('cols').children) b.setAttribute('aria-checked',b.dataset.c===colour);
+  for(const b of $('tools').children) b.setAttribute('aria-checked',b.dataset.t===tool);
+}
+$('cols').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; colour=b.dataset.c; if(tool==='eraser') tool=lastPaintTool; moving=false; place(); show()});
+$('tools').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; tool=b.dataset.t; if(tool!=='eraser') lastPaintTool=tool; moving=false; place(); show()});
+$('undo').onclick=undo; $('redo').onclick=redo;
+$('again').onclick=()=>{commit(); const before=cx.getImageData(0,0,W,H); if(!before.data.some(v=>v)) return; cx.clearRect(0,0,W,H);bx.clearRect(0,0,W,H);remember({x:0,y:0,img:before})};
+addEventListener('keydown',e=>{ if(!(e.metaKey||e.ctrlKey)) return; const k=e.key.toLowerCase();
+  if(k==='z'){e.preventDefault();e.shiftKey?redo():undo()} else if(k==='y'){e.preventDefault();redo()}});
+for(const n of ['touchstart','touchmove']) cv.addEventListener(n,e=>e.preventDefault(),{passive:false});
+for(const n of ['gesturestart','contextmenu','dblclick']) document.addEventListener(n,e=>e.preventDefault());
+show(); open(0,0);
+}</script></body></html>
