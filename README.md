@@ -8,8 +8,8 @@ Open it at https://claritee.github.io/toddler-draw/. On iPhone, use Safari's Sha
 
 There is no build step. `index.html` is the app, and `pages.js` holds the pictures, one entry each. To run it locally: `python3 -m http.server`, then open http://localhost:8000.
 
-**Pictures** opens the chooser. *Add a photo* turns a photo or drawing into outlines on the device (`outline.js`); it is never uploaded, and added pictures are kept only in that browser. *Find* searches [ARASAAC](https://arasaac.org), a library of drawings made for children, and leaves out any that ARASAAC marks as sexual or violent.
+**Pictures** opens the chooser. *Add a photo* turns a photo or drawing into outlines on the device (`outline.js`); it is never uploaded, and added pictures are kept only in that browser. Or paste a picture's web address and tap *Get*; some websites do not allow this, and then the picture has to be saved and added as a photo.
 
-Pressing Find is the only thing that contacts another site. Pictograms author: Sergio Palao. Origin: ARASAAC (arasaac.org). Licence: CC BY-NC-SA. Owner: Government of Aragon (Spain).
+Getting a link is the only thing that contacts another site.
 
 The lettering is the Fredoka font, under the [SIL Open Font License](https://openfontlicense.org).
