@@ -89,7 +89,6 @@ button:active:not(:disabled) span{transform:translateY(3px)}
 .bin{position:absolute;right:6px;top:6px;width:44px;height:44px;display:grid;place-items:center;background:#fff;border:2px solid var(--edge);border-radius:14px}.bin svg{width:24px;height:24px}
 .sure{position:absolute;inset:0;display:grid;place-content:center;gap:10px;padding:10px;text-align:center;font-size:18px;background:#ffffffee;border:3px solid var(--edge);border-radius:20px}
 .note{max-width:640px;margin:0 auto 14px;font-size:17px;line-height:1.35;text-align:center}.note:empty{display:none}
-.credit{max-width:640px;margin:22px auto 0;font-size:13px;font-weight:500;line-height:1.4;text-align:center}
 .look{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:14px;justify-items:center}
 .look .hold{container-type:size;width:100%;height:100%;display:grid;place-items:center}
 .look canvas{width:min(100cqw,100cqh*1000/1071);aspect-ratio:1000/1071;background:#fff;border:3px solid var(--edge);border-radius:20px}
@@ -126,12 +125,10 @@ button:active:not(:disabled) span{transform:translateY(3px)}
 </section>
 <dialog id="picks" aria-labelledby="picksName">
  <div class="top"><h2 id="picksName">Pictures</h2><button class="btn" id="shut">Close</button>
-  <form id="find" role="search"><input id="word" type="search" enterkeyhint="search" autocomplete="off" maxlength="40" placeholder="Find a picture, like cat" aria-label="Find a picture online"><button class="btn yes">Find</button></form></div>
+  <form id="find" novalidate><input id="link" type="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste a picture link" aria-label="Picture web address"><button class="btn yes">Get</button></form></div>
  <div class="scroll" id="scroll">
   <p class="note" id="note" role="status"></p>
   <div class="grid" id="mine"></div>
-  <div id="online" hidden><div class="grid" id="hits"></div>
-   <p class="credit">Pictograms author: Sergio Palao. Origin: ARASAAC (arasaac.org). Licence: CC BY-NC-SA. Owner: Government of Aragon (Spain). Made into outlines by this app.</p></div>
   <div class="look" id="look" hidden><div class="hold"><canvas id="proof" width="1000" height="1071" role="img" aria-label="Your new colouring page"></canvas></div>
    <label>Fewer lines<input type="range" id="detail" min="0" max="100" value="50" aria-label="How many lines">More lines</label>
    <p><button class="btn" id="nope">Back</button><button class="btn yes" id="keep">Colour it in</button></p></div>
@@ -304,7 +301,7 @@ for(const n of ['touchstart','touchmove']) cv.addEventListener(n,e=>e.preventDef
 for(const n of ['gesturestart','contextmenu','dblclick']) document.addEventListener(n,e=>e.preventDefault());
 show(); open(0,0);
 
-// ---- the picture chooser: pick one, add one from this device, or find one online
+// ---- the picture chooser: pick one, add one from this device, or paste a link to one
 // Added pictures are kept on this device only, in the browser's own storage.
 const store=(()=>{ let db; const ready=()=>db||(db=new Promise((ok,no)=>{const r=indexedDB.open('toddler-draw',1);
     r.onupgradeneeded=()=>r.result.createObjectStore('pictures',{keyPath:'id',autoIncrement:true}); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error)}));
@@ -318,8 +315,8 @@ function removePage(i){ const p=PAGES[i]; if(p.key!=null) store.remove(p.key).ca
   PAGES.splice(i,1); const [b]=books.splice(i,1); if(b.art) b.art.width=0; delete areaMaps[p.id]; if(i<now) now--;
   cv.setAttribute('aria-label',`${page.name}, picture ${now+1} of ${PAGES.length}`) }
 
-let turn=0, proof=null, from='mine';                       // turn: only the newest search or upload may change the screen
-const say=t=>$('note').textContent=t, view=v=>{for(const id of ['mine','online','look']) $(id).hidden=id!==v; $('scroll').scrollTop=0};
+let turn=0, proof=null;                                    // turn: only the newest link or upload may change the screen
+const say=t=>$('note').textContent=t, view=v=>{for(const id of ['mine','look']) $(id).hidden=id!==v; $('scroll').scrollTop=0};
 const make=(tag,cls,html,label)=>{const e=document.createElement(tag); e.className=cls; e.innerHTML=html||''; if(label) e.setAttribute('aria-label',label); return e};
 function shelf(){ say(''); view('mine'); const g=$('mine'); g.textContent='';
   const add=make('button','tile add','<svg viewBox="0 0 32 32" fill="none" stroke="#2b3a4a" stroke-width="4" stroke-linecap="round"><path d="M16 6v20M6 16h20"/></svg>Add a photo'); add.onclick=()=>$('file').click(); g.append(add);
@@ -330,34 +327,26 @@ function shelf(){ say(''); view('mine'); const g=$('mine'); g.textContent='';
         no.onclick=()=>ask.remove(); yes.onclick=()=>{removePage(PAGES.indexOf(p)); shelf()}; ask.append(no,yes); card.append(ask); no.focus() };
       card.append(bin) }
     g.append(card) }) }
-$('pics').onclick=()=>{turn++; $('word').value=''; $('picks').showModal(); $('shut').focus(); shelf()};
+$('pics').onclick=()=>{turn++; $('link').value=''; $('picks').showModal(); $('shut').focus(); shelf()};
 $('shut').onclick=()=>$('picks').close(); $('picks').onclose=()=>{turn++; proof=null};
 
-async function preview(src,name,cors){ const me=++turn; say('Making your colouring page…');
+async function preview(src,name,cors,sorry='Sorry, that picture could not be opened. Please try another one.'){ const me=++turn; say('Making your colouring page…');
   try{ const img=await loadImage(src,cors); await new Promise(r=>setTimeout(r,30)); if(me!==turn) return;
     proof={name,art:Outline.prepare(img,W,H)}; $('detail').value=50; say(''); view('look'); redraw() }
-  catch{ if(me===turn) say('Sorry, that picture could not be opened. Please try another one.') } }
+  catch{ if(me===turn){ view('mine'); say(sorry) } } }
 function redraw(){ const c=Outline.draw(proof.art,$('detail').value/100), g=$('proof').getContext('2d'); g.clearRect(0,0,W,H); g.drawImage(c,0,0); c.width=0 }
 let due=0; $('detail').oninput=()=>{cancelAnimationFrame(due); due=requestAnimationFrame(()=>proof&&redraw())};
-$('nope').onclick=()=>{proof=null; from==='online'?view('online'):shelf()};
+$('nope').onclick=()=>{proof=null; shelf()};
 $('keep').onclick=async()=>{ if(!proof) return; const {name}=proof, src=$('proof').toDataURL('image/png'); proof=null; let key, kept=true;
   try{ key=await store.add({name,src}); navigator.storage?.persist?.().catch(()=>{}) }catch{ kept=false }
   await addPage({key,name,src}); open(PAGES.length-1,1);
   if(kept) $('picks').close(); else {shelf(); say('Your picture is ready, but this browser will not keep it after you close the app.')} };
-$('file').onchange=async()=>{ const f=$('file').files[0]; $('file').value=''; if(!f) return; from='mine'; const url=URL.createObjectURL(f); await preview(url,'My picture'); URL.revokeObjectURL(url) };
+$('file').onchange=async()=>{ const f=$('file').files[0]; $('file').value=''; if(!f) return; const url=URL.createObjectURL(f); await preview(url,'My picture'); URL.revokeObjectURL(url) };
 
-// Online pictures come only from ARASAAC, a library of drawings made for children. It hears nothing until Find is pressed.
-const LIB='https://static.arasaac.org/pictograms/';
-$('find').onsubmit=async e=>{ e.preventDefault(); const q=$('word').value.trim(); if(!q) return shelf(); $('word').blur();
-  const me=++turn; from='online'; $('hits').textContent=''; view('online'); say('Looking for pictures…');
-  try{ const r=await fetch('https://api.arasaac.org/api/pictograms/en/search/'+encodeURIComponent(q),{credentials:'omit',referrerPolicy:'no-referrer'});
-    if(!r.ok&&r.status!==404) throw Error(r.status);
-    const found=(r.ok?await r.json():[]).filter(p=>p.sex===false&&p.violence===false).slice(0,60); if(me!==turn) return;
-    say(found.length?'':`No pictures found for “${q}”. Try one simple word, like dog or truck.`);
-    for(const p of found){ const name=p.keywords?.[0]?.keyword||q, t=make('button','tile','',name), i=new Image();
-      i.alt=''; i.loading='lazy'; i.crossOrigin='anonymous'; i.referrerPolicy='no-referrer'; i.src=`${LIB}${p._id}/${p._id}_300.png`; t.append(i);
-      t.onclick=()=>preview(`${LIB}${p._id}/${p._id}_500.png`,name,true); $('hits').append(t) } }
-  catch{ if(me===turn) say('Could not reach the online pictures. Check the internet and try again.') } };
+// A pasted link is loaded straight from its website, and only when Get is pressed. Some websites do not let other pages copy their pictures.
+$('find').onsubmit=e=>{ e.preventDefault(); let src=$('link').value.trim(); if(!src) return shelf(); $('link').blur();
+  if(!/^data:image\//i.test(src)) src='https://'+src.replace(/^[a-z]+:\/\//i,'');
+  shelf(); preview(src,'My picture',true,'That website would not share the picture. Save it to your photos, then tap Add a photo.') };
 
 store.all().then(async list=>{ for(const p of list) await addPage({key:p.id,name:p.name,src:p.src}).catch(()=>{});
   cv.setAttribute('aria-label',`${page.name}, picture ${now+1} of ${PAGES.length}`) }).catch(()=>{});
