@@ -196,39 +196,72 @@ function fill(x,y){
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('paper').append(p);
 }
 cv.addEventListener('pointerdown',e=>{ if(e.button>0) return; e.preventDefault(); const [x,y]=at(e);
-  last=[x/W,y/H];
-  if(!moving&&tool==='bucket') return fill(x,y);
   try{cv.setPointerCapture(e.pointerId)}catch{}
+  if(touchDown(e)) return;
+  last=[x/W,y/H];
+  if(!moving&&tool==='bucket'){ if(e.pointerType!=='touch') return fill(x,y);
+    pour(); tap={id:e.pointerId,x,y,timer:setTimeout(pour,TOGETHER)}; return }   // wait a moment, in case this is the start of a pinch
   if(moving){ if(!drag) drag={id:e.pointerId,x:e.clientX,y:e.clientY}; return }
   const s={tool,colour,zoom,x,y,mx:x,my:y,dist:0,ox:Math.random()*T,oy:Math.random()*T}; fingers.set(e.pointerId,s); line(s,x,y,x,y,x+.1,y);
 });
 cv.addEventListener('pointermove',e=>{
+  const t=touches.get(e.pointerId); if(t){t.x=e.clientX;t.y=e.clientY}
+  if(pinch){ if(pinch.ids.includes(e.pointerId)) pinchMove(); return }
   if(drag){ if(drag.id===e.pointerId){pan(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY} return }
   const s=fingers.get(e.pointerId); if(!s) return;
   const ev=e.getCoalescedEvents?.()||[];
   for(const p of ev.length?ev:[e]){const [x,y]=at(p),d=Math.hypot(x-s.x,y-s.y); if(d<1.5) continue;
     s.dist+=d; const mx=(s.x+x)/2,my=(s.y+y)/2; line(s,s.mx,s.my,s.x,s.y,mx,my); Object.assign(s,{x,y,mx,my})}
 });
-const lift=e=>{ if(drag?.id===e.pointerId) drag=null; const s=fingers.get(e.pointerId); if(!s) return; line(s,s.mx,s.my,s.x,s.y,s.x,s.y); fingers.delete(e.pointerId); if(!fingers.size) commit()};
+const lift=e=>{ touches.delete(e.pointerId); if(free===e.pointerId) free=null; if(pinch?.ids.includes(e.pointerId)) pinchEnd();
+  if(tap?.id===e.pointerId) e.type==='pointerup'?pour():dropTap();
+  if(drag?.id===e.pointerId) drag=null; const s=fingers.get(e.pointerId); if(!s) return; line(s,s.mx,s.my,s.x,s.y,s.x,s.y); fingers.delete(e.pointerId); if(!fingers.size) commit()};
 for(const n of ['pointerup','pointercancel','lostpointercapture']) cv.addEventListener(n,lift);
 
 // ---- zoom: the sheet grows inside the paper, and the brush keeps its size on screen
 const ZOOMS=[1,1.5,2.2,3.2]; let zoom=1, ox=0, oy=0, moving=false, drag=null, last=[.5,.5];   // ox, oy: corner of the view, 0 to 1 of the picture
 function place(){ const m=1-1/zoom; ox=Math.min(m,Math.max(0,ox)); oy=Math.min(m,Math.max(0,oy));
   $('sheet').style.cssText=`width:${zoom*100}%;height:${zoom*100}%;left:${-ox*zoom*100}%;top:${-oy*zoom*100}%`;
-  $('zout').disabled=zoom===ZOOMS[0]; $('zin').disabled=zoom===ZOOMS.at(-1); $('hand').disabled=zoom===1; if(zoom===1) moving=false;
+  $('zout').disabled=zoom===ZOOMS[0]; $('zin').disabled=zoom===ZOOMS.at(-1); $('hand').disabled=zoom===1; if(zoom===1&&!pinch) moving=false;
   $('hand').setAttribute('aria-pressed',moving); $('paper').classList.toggle('move',moving) }
 function zoomTo(z){ // aim at the last spot touched if it is in view, otherwise the middle
   const v=1/zoom, seen=last[0]>=ox&&last[0]<=ox+v&&last[1]>=oy&&last[1]<=oy+v, [cx0,cy0]=z>zoom&&seen?last:[ox+v/2,oy+v/2];
   zoom=z; ox=cx0-.5/z; oy=cy0-.5/z; place() }
-const zoomBy=d=>{const z=ZOOMS[ZOOMS.indexOf(zoom)+d]; if(z) zoomTo(z)};
+const zoomBy=d=>{const z=d>0?ZOOMS.find(z=>z>zoom+.01):ZOOMS.findLast(z=>z<zoom-.01); if(z) zoomTo(z)};   // a pinch can stop between these steps
 function pan(dx,dy){const r=cv.getBoundingClientRect(); ox-=dx/r.width; oy-=dy/r.height; place()}
 $('zin').onclick=()=>zoomBy(1); $('zout').onclick=()=>zoomBy(-1); $('hand').onclick=()=>{moving=!moving;place()};
-$('paper').addEventListener('wheel',e=>{e.preventDefault(); if(zoom>1&&!e.ctrlKey) pan(-e.deltaX,-e.deltaY)},{passive:false});
+$('paper').addEventListener('wheel',e=>{e.preventDefault(); if(e.ctrlKey) zoomAt(zoom*Math.exp(-Math.max(-25,Math.min(25,e.deltaY))*.012),e.clientX,e.clientY); else if(zoom>1) pan(-e.deltaX,-e.deltaY)},{passive:false});
+
+// ---- pinch: two fingers that land together zoom and move the picture. A finger that joins later draws, so a resting palm still never zooms.
+const TOGETHER=350, touches=new Map(); let pinch=null, tap=null, free=null;   // free: the finger left over after a pinch, which waits for a partner and does not draw
+const dropTap=()=>{clearTimeout(tap?.timer); tap=null}, pour=()=>{const t=tap; dropTap(); if(t) fill(t.x,t.y)};
+const frame=()=>{const r=$('paper').getBoundingClientRect(),b=$('paper').clientLeft; return {l:r.left+b,t:r.top+b,w:r.width-2*b,h:r.height-2*b}};
+function aim(z,px,py,u,v){ zoom=Math.min(ZOOMS.at(-1),Math.max(1,z)); if(zoom<1.04) zoom=1; ox=px-u/zoom; oy=py-v/zoom; place() }   // puts picture point px,py at u,v in the frame
+function zoomAt(z,x,y){const f=frame(),u=(x-f.l)/f.w,v=(y-f.t)/f.h; last=[ox+u/zoom,oy+v/zoom]; aim(z,...last,u,v)}
+function touchDown(e){ // true when this finger belongs to a pinch
+  if(e.pointerType!=='touch') return false;
+  if(e.isPrimary){touches.clear(); pinch=free=null}   // the first finger down, so any other we remember has gone
+  const t={x:e.clientX,y:e.clientY,at:e.timeStamp}; touches.set(e.pointerId,t);
+  if(pinch) return true;
+  const other=[...touches.keys()].find(id=>id!==e.pointerId&&(id===free||moving||(touches.size===2&&t.at-touches.get(id).at<TOGETHER&&!drawnFar(id))));
+  if(other===undefined) return false;
+  if(fingers.has(other)){fingers.delete(other); if(!fingers.size) unpaint()}   // wipe the dot the first finger made
+  dropTap(); drag=null; free=null;
+  const a=touches.get(other), f=frame(), u=((a.x+t.x)/2-f.l)/f.w, v=((a.y+t.y)/2-f.t)/f.h;
+  pinch={ids:[other,e.pointerId],f,zoom,gap:Math.max(30,Math.hypot(a.x-t.x,a.y-t.y)),px:ox+u/zoom,py:oy+v/zoom}; return true }
+const drawnFar=id=>(fingers.get(id)?.dist||0)*cv.getBoundingClientRect().width/W>40;
+function unpaint(){ if(!dirty) return; const x=Math.max(0,Math.floor(dirty[0])),y=Math.max(0,Math.floor(dirty[1])),w=Math.min(W,Math.ceil(dirty[2]))-x,h=Math.min(H,Math.ceil(dirty[3]))-y;
+  dirty=null; if(w>0&&h>0) cx.putImageData(bx.getImageData(x,y,w,h),x,y) }
+function pinchMove(){ const [a,b]=pinch.ids.map(id=>touches.get(id)), {f}=pinch;
+  aim(pinch.zoom*Math.max(30,Math.hypot(a.x-b.x,a.y-b.y))/pinch.gap,pinch.px,pinch.py,((a.x+b.x)/2-f.l)/f.w,((a.y+b.y)/2-f.t)/f.h) }
+function pinchEnd(){ last=[pinch.px,pinch.py]; free=pinch.ids.find(id=>touches.has(id))??null; pinch=null; place() }
+let grip=1;   // Safari on a Mac reports a trackpad pinch as its own kind of event
+document.addEventListener('gesturestart',()=>{grip=zoom});
+document.addEventListener('gesturechange',e=>{e.preventDefault(); if(!navigator.maxTouchPoints&&$('paper').contains(e.target)) zoomAt(grip*e.scale,e.clientX,e.clientY)});
 
 // ---- next and back, looping round at both ends
 function open(n,dir){
-  commit(); fingers.clear(); drag=null;
+  commit(); fingers.clear(); drag=null; pinch=null; free=null; dropTap();
   const c=document.createElement('canvas'); c.width=W;c.height=H; c.getContext('2d').drawImage(cv,0,0); if(dir){ if(books[now].art) books[now].art.width=0; books[now].art=c }
   now=(n+PAGES.length)%PAGES.length; page=PAGES[now]; const b=books[now]; past=b.past; future=b.future;
   for(const g of [cx,bx]){g.clearRect(0,0,W,H); if(b.art) g.drawImage(b.art,0,0)}
