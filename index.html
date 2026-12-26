@@ -68,9 +68,38 @@ button:active:not(:disabled) span{transform:translateY(3px)}
  .panel{grid-area:2/2}.nav{grid-area:3/2;background:var(--cream);border-left:4px solid #fff;padding:0 8px 12px;gap:4px;max-width:none}.nav .go{font-size:0;padding:0;gap:0}.nav button{min-width:44px;height:44px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pop{display:none}}
+/* the picture chooser */
+#picks{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:inherit;background:var(--hill);overflow:hidden}
+#picks[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}#picks [hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--cream);border-bottom:4px solid #fff;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 14px max(14px,env(safe-area-inset-left))}
+.top h2{margin:0;flex:1;font-size:26px;font-weight:700}
+.top form{display:flex;gap:8px;flex:1 0 100%;max-width:640px}
+.top input{flex:1;height:48px;padding:0 14px;font:600 18px Fredoka,system-ui,sans-serif;color:inherit;background:#fff;border:2px solid var(--edge);border-radius:16px;-webkit-user-select:text;user-select:text;touch-action:auto;-webkit-appearance:none;appearance:none}
+.top input:focus{outline:3px solid #1565c0;outline-offset:1px}
+.top input::placeholder{color:#5c7080}
+.btn{min-height:48px;padding:0 16px;font-size:18px;font-weight:700;border-radius:16px;border:2px solid var(--edge);background:linear-gradient(#fff,#e6f3fb);box-shadow:0 4px 0 #7fa9c488}
+.btn.yes{background:linear-gradient(#ffe07a,var(--sun));border-color:#e09a00;box-shadow:0 4px 0 #e09a00aa}
+.scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px max(14px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.scroll,.scroll *{touch-action:pan-y}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,44%),1fr));gap:14px;max-width:1100px;margin:0 auto}
+.card{position:relative}.tile{display:block;width:100%;aspect-ratio:1000/1071;background:#fff;border:3px solid var(--edge);border-radius:20px;overflow:hidden;box-shadow:0 4px 0 #7fa9c455}
+.tile svg,.tile img{display:block;width:100%;height:100%;object-fit:contain;fill:#1c1c1c;pointer-events:none}
+.tile[aria-current=true]{border-color:#e09a00;box-shadow:0 0 0 4px var(--sun)}
+.tile.add{display:grid;place-content:center;justify-items:center;gap:8px;font-size:18px;font-weight:700;background:linear-gradient(#ffe07a,var(--sun));border-color:#e09a00}.tile.add svg{width:64px;height:64px}
+.bin{position:absolute;right:6px;top:6px;width:44px;height:44px;display:grid;place-items:center;background:#fff;border:2px solid var(--edge);border-radius:14px}.bin svg{width:24px;height:24px}
+.sure{position:absolute;inset:0;display:grid;place-content:center;gap:10px;padding:10px;text-align:center;font-size:18px;background:#ffffffee;border:3px solid var(--edge);border-radius:20px}
+.note{max-width:640px;margin:0 auto 14px;font-size:17px;line-height:1.35;text-align:center}.note:empty{display:none}
+.credit{max-width:640px;margin:22px auto 0;font-size:13px;font-weight:500;line-height:1.4;text-align:center}
+.look{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:14px;justify-items:center}
+.look .hold{container-type:size;width:100%;height:100%;display:grid;place-items:center}
+.look canvas{width:min(100cqw,100cqh*1000/1071);aspect-ratio:1000/1071;background:#fff;border:3px solid var(--edge);border-radius:20px}
+.look label{display:flex;align-items:center;gap:10px;width:100%;max-width:460px;white-space:nowrap}
+.look input{flex:1;height:44px;margin:0;accent-color:#e09a00;touch-action:none}.look p{margin:0;display:flex;gap:12px}
+@media(max-height:520px) and (min-aspect-ratio:1/1){.top{flex-wrap:nowrap;padding-block:8px 10px}.top form{flex:2 1 0}
+ .look{grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.2fr)}.look .hold{grid-row:1/3}.look label{align-self:end}}
 </style></head><body>
 <header>
- <div class="act"><button id="again" aria-label="Start again"><span><svg viewBox="0 0 32 32"><path d="M7 3h12l7 7v19H7z" fill="#fff" stroke="#e09a00" stroke-width="2.6" stroke-linejoin="round"/><path d="M19 3v7h7" fill="#ffe7a6" stroke="#e09a00" stroke-width="2.6" stroke-linejoin="round"/><path d="M16.500 14l1.600 3.900 3.900 1.600-3.900 1.600-1.600 3.900-1.600-3.900-3.900-1.600 3.900-1.600z" fill="#ffc93c"/></svg></span>New</button></div>
+ <div class="act"><button id="pics" aria-label="Pictures: choose, find or add one"><span><svg viewBox="0 0 32 32" stroke="#e09a00" stroke-width="2.600" stroke-linejoin="round"><rect x="3" y="5" width="26" height="22" rx="4" fill="#fff"/><path d="M5 25l8-10 6 7 3-4 6 7" fill="#ffe7a6"/><circle cx="21.500" cy="11.500" r="2.500" fill="#ffc93c" stroke-width="1.600"/></svg></span>Pictures</button><button id="again" aria-label="Start again"><span><svg viewBox="0 0 32 32"><path d="M7 3h12l7 7v19H7z" fill="#fff" stroke="#e09a00" stroke-width="2.6" stroke-linejoin="round"/><path d="M19 3v7h7" fill="#ffe7a6" stroke="#e09a00" stroke-width="2.6" stroke-linejoin="round"/><path d="M16.500 14l1.600 3.900 3.900 1.600-3.900 1.600-1.600 3.900-1.600-3.900-3.900-1.600 3.900-1.600z" fill="#ffc93c"/></svg></span>New</button></div>
  <h1 aria-label="Toddler Draw"><div id="logo" aria-hidden="true"></div>
   <svg viewBox="0 0 42 76" aria-hidden="true"><g transform="rotate(14 21 38)" stroke-linejoin="round"><path d="M15 34h12l3 26q0 12-9 14-9-2-9-14z" fill="#c9803f" stroke="#7a4520" stroke-width="2"/><path d="M14 24h14l-1 11H15z" fill="#cfd8df" stroke="#75838e" stroke-width="2"/><path d="M14 25Q8 14 21 2q13 12 7 23z" fill="#8a5630" stroke="#5e3618" stroke-width="2"/><path d="M12 15Q13 8 21 2q8 6 9 13-5 4-9 0-5 4-9 0z" fill="#26b5a0"/><circle cx="17.500" cy="48" r="1.900" fill="#3a1f0c"/><circle cx="24.500" cy="48" r="1.900" fill="#3a1f0c"/><path d="M17 53q4 5 8 0" fill="none" stroke="#3a1f0c" stroke-width="2" stroke-linecap="round"/></g></svg></h1>
  <div class="act">
@@ -95,8 +124,23 @@ button:active:not(:disabled) span{transform:translateY(3px)}
   <button role="radio" data-t="eraser"><span><svg viewBox="0 0 48 48"><g transform="rotate(-35 24 24)" stroke-linejoin="round"><rect x="4" y="15" width="40" height="19" rx="5" fill="#f58ca6" stroke="#b2506b" stroke-width="2"/><path d="M20 15h19a5 5 0 015 5v9a5 5 0 01-5 5H20z" fill="#eef3f7" stroke="#8b9aa7" stroke-width="2"/><path d="M9 20h7" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><path d="M8 44h32" stroke="#8b9aa7" stroke-width="2.600" stroke-linecap="round"/></svg></span>Eraser</button>
  </div>
 </section>
+<dialog id="picks" aria-labelledby="picksName">
+ <div class="top"><h2 id="picksName">Pictures</h2><button class="btn" id="shut">Close</button>
+  <form id="find" role="search"><input id="word" type="search" enterkeyhint="search" autocomplete="off" maxlength="40" placeholder="Find a picture, like cat" aria-label="Find a picture online"><button class="btn yes">Find</button></form></div>
+ <div class="scroll" id="scroll">
+  <p class="note" id="note" role="status"></p>
+  <div class="grid" id="mine"></div>
+  <div id="online" hidden><div class="grid" id="hits"></div>
+   <p class="credit">Pictograms author: Sergio Palao. Origin: ARASAAC (arasaac.org). Licence: CC BY-NC-SA. Owner: Government of Aragon (Spain). Made into outlines by this app.</p></div>
+  <div class="look" id="look" hidden><div class="hold"><canvas id="proof" width="1000" height="1071" role="img" aria-label="Your new colouring page"></canvas></div>
+   <label>Fewer lines<input type="range" id="detail" min="0" max="100" value="50" aria-label="How many lines">More lines</label>
+   <p><button class="btn" id="nope">Back</button><button class="btn yes" id="keep">Colour it in</button></p></div>
+ </div>
+ <input type="file" id="file" accept="image/*" hidden>
+</dialog>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e53935"/><stop offset=".25" stop-color="#ffb300"/><stop offset=".5" stop-color="#43a047"/><stop offset=".75" stop-color="#1e88e5"/><stop offset="1" stop-color="#8e44ad"/></linearGradient></svg>
 <script src="pages.js"></script>
+<script src="outline.js"></script>
 <script>{
 const $=id=>document.getElementById(id), W=1000, H=1071;   // every picture is this size
 let now=0, page=PAGES[0];
@@ -119,7 +163,8 @@ const areaMaps={};
 function areasOf(page){ if(areaMaps[page.id]) return areaMaps[page.id];
   const c=document.createElement('canvas');c.width=W;c.height=H;
   const g=c.getContext('2d',{willReadFrequently:true});
-  g.fill(new Path2D(page.lines),'evenodd');g.lineWidth=8;g.lineCap='round';g.stroke(new Path2D(page.extra||''));
+  if(page.img) for(const [x,y] of [[0,0],[-2,0],[2,0],[0,-2],[0,2],[-1,-1],[1,1],[-1,1],[1,-1]]) g.drawImage(page.img,x,y);   // thicker lines close small gaps
+  else {g.fill(new Path2D(page.lines),'evenodd');g.lineWidth=8;g.lineCap='round';g.stroke(new Path2D(page.extra||''))}
   const px=g.getImageData(0,0,W,H).data, N=W*H, map=new Int16Array(N), q=new Int32Array(N), box=[null];
   for(let i=0;i<N;i++) if(px[i*4+3]>110) map[i]=-1;
   for(let s=0;s<N;s++){ if(map[s]) continue;
@@ -226,13 +271,15 @@ function pan(dx,dy){const r=cv.getBoundingClientRect(); ox-=dx/r.width; oy-=dy/r
 $('zin').onclick=()=>zoomBy(1); $('zout').onclick=()=>zoomBy(-1); $('hand').onclick=()=>{moving=!moving;place()};
 $('paper').addEventListener('wheel',e=>{e.preventDefault(); if(zoom>1&&!e.ctrlKey) pan(-e.deltaX,-e.deltaY)},{passive:false});
 
+const artOf=p=>p.img?`<image width="${W}" height="${H}" href="${p.src}"/>`:`<path fill-rule="evenodd" d="${p.lines}"/><path d="${p.extra||''}" fill="none" stroke="#1c1c1c" stroke-width="8" stroke-linecap="round"/>`;
+
 // ---- next and back, looping round at both ends
 function open(n,dir){
   commit(); fingers.clear(); drag=null;
   const c=document.createElement('canvas'); c.width=W;c.height=H; c.getContext('2d').drawImage(cv,0,0); if(dir){ if(books[now].art) books[now].art.width=0; books[now].art=c }
   now=(n+PAGES.length)%PAGES.length; page=PAGES[now]; const b=books[now]; past=b.past; future=b.future;
   for(const g of [cx,bx]){g.clearRect(0,0,W,H); if(b.art) g.drawImage(b.art,0,0)}
-  $('art').innerHTML=`<path fill-rule="evenodd" d="${page.lines}"/><path d="${page.extra||''}" fill="none" stroke="#1c1c1c" stroke-width="8" stroke-linecap="round"/>`;
+  $('art').innerHTML=artOf(page);
   cv.setAttribute('aria-label',`${page.name}, picture ${now+1} of ${PAGES.length}`);
   zoom=1; ox=oy=0; last=[.5,.5]; moving=false; place(); buttons();
   const sh=$('sheet'); sh.classList.remove('in'); if(dir){sh.offsetWidth; sh.style.setProperty('--from',dir*40+'px'); sh.classList.add('in')}
@@ -251,9 +298,67 @@ $('cols').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b
 $('tools').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; tool=b.dataset.t; if(tool!=='eraser') lastPaintTool=tool; moving=false; place(); show()});
 $('undo').onclick=undo; $('redo').onclick=redo;
 $('again').onclick=()=>{commit(); const before=cx.getImageData(0,0,W,H); if(!before.data.some(v=>v)) return; cx.clearRect(0,0,W,H);bx.clearRect(0,0,W,H);remember({x:0,y:0,img:before})};
-addEventListener('keydown',e=>{ if(!(e.metaKey||e.ctrlKey)) return; const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{ if(!(e.metaKey||e.ctrlKey)||$('picks').open) return; const k=e.key.toLowerCase();
   if(k==='z'){e.preventDefault();e.shiftKey?redo():undo()} else if(k==='y'){e.preventDefault();redo()}});
 for(const n of ['touchstart','touchmove']) cv.addEventListener(n,e=>e.preventDefault(),{passive:false});
 for(const n of ['gesturestart','contextmenu','dblclick']) document.addEventListener(n,e=>e.preventDefault());
 show(); open(0,0);
+
+// ---- the picture chooser: pick one, add one from this device, or find one online
+// Added pictures are kept on this device only, in the browser's own storage.
+const store=(()=>{ let db; const ready=()=>db||(db=new Promise((ok,no)=>{const r=indexedDB.open('toddler-draw',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('pictures',{keyPath:'id',autoIncrement:true}); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error)}));
+  const run=async(mode,f)=>{const t=(await ready()).transaction('pictures',mode), r=f(t.objectStore('pictures')); return new Promise((ok,no)=>{t.oncomplete=()=>ok(r.result); t.onerror=t.onabort=()=>no(t.error)})};
+  return {all:()=>run('readonly',s=>s.getAll()), add:v=>run('readwrite',s=>s.add(v)), remove:id=>run('readwrite',s=>s.delete(id))} })();
+const loadImage=(src,cors)=>new Promise((ok,no)=>{const i=new Image(); if(cors) i.crossOrigin='anonymous'; i.onload=()=>ok(i); i.onerror=()=>no(Error('could not load')); i.src=src});
+async function addPage({key,name,src}){ const img=await loadImage(src);
+  PAGES.push({id:'mine-'+(key??'tmp'+Math.random()),key,name,src,img}); books.push({past:[],future:[],art:null}) }
+function removePage(i){ const p=PAGES[i]; if(p.key!=null) store.remove(p.key).catch(()=>{});
+  if(i===now) open(i-1,-1);
+  PAGES.splice(i,1); const [b]=books.splice(i,1); if(b.art) b.art.width=0; delete areaMaps[p.id]; if(i<now) now--;
+  cv.setAttribute('aria-label',`${page.name}, picture ${now+1} of ${PAGES.length}`) }
+
+let turn=0, proof=null, from='mine';                       // turn: only the newest search or upload may change the screen
+const say=t=>$('note').textContent=t, view=v=>{for(const id of ['mine','online','look']) $(id).hidden=id!==v; $('scroll').scrollTop=0};
+const make=(tag,cls,html,label)=>{const e=document.createElement(tag); e.className=cls; e.innerHTML=html||''; if(label) e.setAttribute('aria-label',label); return e};
+function shelf(){ say(''); view('mine'); const g=$('mine'); g.textContent='';
+  const add=make('button','tile add','<svg viewBox="0 0 32 32" fill="none" stroke="#2b3a4a" stroke-width="4" stroke-linecap="round"><path d="M16 6v20M6 16h20"/></svg>Add a photo'); add.onclick=()=>$('file').click(); g.append(add);
+  PAGES.forEach((p,i)=>{ const card=make('div','card'), t=make('button','tile',`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${artOf(p)}</svg>`,p.name);
+    t.setAttribute('aria-current',i===now); t.onclick=()=>{$('picks').close(); if(i!==now) open(i,i>now?1:-1)}; card.append(t);
+    if(p.img){ const bin=make('button','bin','<svg viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>','Remove '+p.name);
+      bin.onclick=()=>{ const ask=make('div','sure','Remove this picture?'), no=make('button','btn yes','Keep'), yes=make('button','btn','Remove');
+        no.onclick=()=>ask.remove(); yes.onclick=()=>{removePage(PAGES.indexOf(p)); shelf()}; ask.append(no,yes); card.append(ask); no.focus() };
+      card.append(bin) }
+    g.append(card) }) }
+$('pics').onclick=()=>{turn++; $('word').value=''; $('picks').showModal(); $('shut').focus(); shelf()};
+$('shut').onclick=()=>$('picks').close(); $('picks').onclose=()=>{turn++; proof=null};
+
+async function preview(src,name,cors){ const me=++turn; say('Making your colouring page…');
+  try{ const img=await loadImage(src,cors); await new Promise(r=>setTimeout(r,30)); if(me!==turn) return;
+    proof={name,art:Outline.prepare(img,W,H)}; $('detail').value=50; say(''); view('look'); redraw() }
+  catch{ if(me===turn) say('Sorry, that picture could not be opened. Please try another one.') } }
+function redraw(){ const c=Outline.draw(proof.art,$('detail').value/100), g=$('proof').getContext('2d'); g.clearRect(0,0,W,H); g.drawImage(c,0,0); c.width=0 }
+let due=0; $('detail').oninput=()=>{cancelAnimationFrame(due); due=requestAnimationFrame(()=>proof&&redraw())};
+$('nope').onclick=()=>{proof=null; from==='online'?view('online'):shelf()};
+$('keep').onclick=async()=>{ if(!proof) return; const {name}=proof, src=$('proof').toDataURL('image/png'); proof=null; let key, kept=true;
+  try{ key=await store.add({name,src}); navigator.storage?.persist?.().catch(()=>{}) }catch{ kept=false }
+  await addPage({key,name,src}); open(PAGES.length-1,1);
+  if(kept) $('picks').close(); else {shelf(); say('Your picture is ready, but this browser will not keep it after you close the app.')} };
+$('file').onchange=async()=>{ const f=$('file').files[0]; $('file').value=''; if(!f) return; from='mine'; const url=URL.createObjectURL(f); await preview(url,'My picture'); URL.revokeObjectURL(url) };
+
+// Online pictures come only from ARASAAC, a library of drawings made for children. It hears nothing until Find is pressed.
+const LIB='https://static.arasaac.org/pictograms/';
+$('find').onsubmit=async e=>{ e.preventDefault(); const q=$('word').value.trim(); if(!q) return shelf(); $('word').blur();
+  const me=++turn; from='online'; $('hits').textContent=''; view('online'); say('Looking for pictures…');
+  try{ const r=await fetch('https://api.arasaac.org/api/pictograms/en/search/'+encodeURIComponent(q),{credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!r.ok&&r.status!==404) throw Error(r.status);
+    const found=(r.ok?await r.json():[]).filter(p=>p.sex===false&&p.violence===false).slice(0,60); if(me!==turn) return;
+    say(found.length?'':`No pictures found for “${q}”. Try one simple word, like dog or truck.`);
+    for(const p of found){ const name=p.keywords?.[0]?.keyword||q, t=make('button','tile','',name), i=new Image();
+      i.alt=''; i.loading='lazy'; i.crossOrigin='anonymous'; i.referrerPolicy='no-referrer'; i.src=`${LIB}${p._id}/${p._id}_300.png`; t.append(i);
+      t.onclick=()=>preview(`${LIB}${p._id}/${p._id}_500.png`,name,true); $('hits').append(t) } }
+  catch{ if(me===turn) say('Could not reach the online pictures. Check the internet and try again.') } };
+
+store.all().then(async list=>{ for(const p of list) await addPage({key:p.id,name:p.name,src:p.src}).catch(()=>{});
+  cv.setAttribute('aria-label',`${page.name}, picture ${now+1} of ${PAGES.length}`) }).catch(()=>{});
 }</script></body></html>
