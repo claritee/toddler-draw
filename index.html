@@ -43,14 +43,14 @@ button:active:not(:disabled) span{transform:translateY(3px)}
 .pop{position:absolute;width:70px;height:70px;margin:-35px;border-radius:50%;border:9px solid #fff;pointer-events:none;animation:pop .4s ease-out forwards}
 @keyframes pop{from{transform:scale(.2);opacity:1}to{transform:scale(1.7);opacity:0}}
 .panel{background:var(--cream);border-top:4px solid #fff;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;gap:12px;justify-items:center}
-.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 4px;width:100%;max-width:560px}
+.cols{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px 4px;width:100%;max-width:560px}
 .cols button{height:44px;display:grid;place-items:center;border-radius:50%}
-.cols i{height:88%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffffb0 0 9%,transparent 24%),var(--b);box-shadow:inset 0 -4px 0 #0002,0 0 0 2px #0000001f;transition:transform .12s}
+.cols i{width:min(88%,40px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffffb0 0 9%,transparent 24%),var(--b);box-shadow:inset 0 -4px 0 #0002,0 0 0 2px #0000001f;transition:transform .12s}
 .cols [aria-checked=true] i{transform:scale(.88);box-shadow:inset 0 -4px 0 #0002,0 0 0 3px #fff,0 0 0 7px var(--ink)}
 .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:460px;text-align:center}
 .tools span{width:100%;height:62px}.tools svg{width:48px;height:48px}
 .tools [aria-checked=true] span{background:linear-gradient(#ffe07a,var(--sun));border-color:#e09a00;box-shadow:0 4px 0 #e09a00aa}
-@media(max-height:690px) and (max-aspect-ratio:1/1){.cols{grid-template-columns:repeat(10,minmax(0,1fr));gap:2px}.cols i{height:auto;width:88%}}
+@media(max-height:690px) and (max-aspect-ratio:1/1){.cols{gap:2px}}
 @media(max-height:620px){.tools span{height:50px}.tools svg{width:40px;height:40px}.panel{gap:8px;padding-top:8px}}
 @media(min-aspect-ratio:1/1){
  body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) clamp(250px,30vw,380px)}
@@ -58,12 +58,13 @@ button:active:not(:disabled) span{transform:translateY(3px)}
  h1{order:-1;flex:1 0 100%;justify-content:center;font-size:clamp(28px,3.6vw,50px)}
  .stage{grid-area:1/1/3/2;margin-block:16px 12px}.nav{grid-area:3/1;padding-bottom:18px}
  .panel{grid-area:2/2/4/3;border-top:0;border-left:4px solid #fff;align-content:center;gap:clamp(8px,3vh,30px);padding-inline:20px}
- .cols{max-width:300px;gap:10px 6px}.cols button{height:clamp(44px,7.5vh,56px)}
+ .cols{grid-template-columns:repeat(4,minmax(0,1fr));max-width:300px;gap:10px 6px}.cols button{height:clamp(44px,7.5vh,56px)}.cols i{width:auto;height:88%}
  .tools{grid-template-columns:repeat(2,minmax(0,1fr));max-width:300px}.tools span{height:clamp(44px,11vh,88px)}.tools svg{height:80%;width:auto}
 }
 @media(min-aspect-ratio:1/1) and (max-height:520px){
+ body{grid-template-columns:minmax(0,1fr) clamp(250px,46vw,380px)}
  h1{display:none}header{padding-block:10px 0}.act button,.tools button{font-size:0;gap:0}
- .tools{grid-template-columns:repeat(4,minmax(0,1fr))}.panel{align-content:start}.cols{max-width:250px}.stage{grid-area:1/1/4/2;margin-block:8px}
+ .tools{grid-template-columns:repeat(4,minmax(0,1fr))}.panel{align-content:start}.panel{padding-inline:8px max(8px,env(safe-area-inset-right))}.cols{grid-template-columns:repeat(8,minmax(0,1fr));max-width:none;gap:4px 2px}.cols i{width:min(88%,40px);height:auto}.stage{grid-area:1/1/4/2;margin-block:8px}
  .panel{grid-area:2/2}.nav{grid-area:3/2;background:var(--cream);border-left:4px solid #fff;padding:0 8px 12px;gap:4px;max-width:none}.nav .go{font-size:0;padding:0;gap:0}.nav button{min-width:44px;height:44px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pop{display:none}}
@@ -143,7 +144,8 @@ button:active:not(:disabled) span{transform:translateY(3px)}
 <script>{
 const $=id=>document.getElementById(id), W=1000, H=1071;   // every picture is this size
 let now=0, page=PAGES[0];
-const COLOURS=[['Red','#e53935'],['Orange','#fb8c00'],['Yellow','#fdd835'],['Green','#43a047'],['Blue','#1e9be8'],['Purple','#8e44ad'],['Pink','#f06fae'],['Brown','#8d5a34'],['Black','#222222'],['Rainbow','rainbow']];
+const COLOURS=[['Red','#e53935'],['Orange','#fb8c00'],['Yellow','#fdd835'],['Lime','#9ccc3c'],['Green','#43a047'],['Turquoise','#1fbfb0'],['Blue','#1e9be8'],['Navy','#1f3a93'],
+  ['Purple','#8e44ad'],['Pink','#f06fae'],['Peach','#ffcba4'],['Tan','#c98d5e'],['Brown','#8d5a34'],['Grey','#9aa3ab'],['Black','#222222'],['Rainbow','rainbow']];
 const SIZE={crayon:38,brush:44,eraser:84};           // in picture units (the picture is 1000 wide)
 let colour='#e53935', tool='crayon', lastPaintTool='crayon';
 
