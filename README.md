@@ -1,6 +1,6 @@
 # Toddler Draw
 
-A colouring app for toddlers: nine pictures, with a crayon, paint brush, paint bucket and eraser. It works on iPhone and in desktop browsers.
+A colouring app for toddlers: fifteen pictures, with a crayon, paint brush, paint bucket and eraser. It works on iPhone and in desktop browsers.
 
 Pinch with two fingers, or on a trackpad, to zoom in and out.
 
